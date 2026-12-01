@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ItsJustDando</title>
     <link rel="icon" href="assets/favicon.svg" sizes="32x32">
+    <script defer src="assets/vendor/markdown-it-15.0.3.min.js"></script>
+    <script defer src="assets/portfolio.js"></script>
     <style>
         * {
             margin: 0;
@@ -23,6 +25,7 @@
             align-content: center;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
         }
 
         .background-image {
@@ -55,19 +58,16 @@
         .main-container {
             display: flex;
             flex-direction: column;
-            gap: 64px;
             margin: auto;
             max-width: 1000px;
             width: 75%;
             height: 75%;
-            padding: 32px 80px;
+            padding: 32px 80px 0;
             outline: 1.75px solid rgba(255, 255, 255, 0.125);
             border-radius: 16px;
             background-color: black;
             box-shadow: 0px 4px 6px 2px rgba(0, 0, 0, 0.35);
-            overflow-x: hidden;
-            overflow-y: scroll;
-            scrollbar-width: none;
+            overflow: hidden;
         }
 
         .top-section {
@@ -76,16 +76,16 @@
             gap: 24px;
             align-items: center;
             width: 100%;
-            max-height: 100%;
+            flex-shrink: 0;
+            padding-bottom: 28px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.125);
         }
 
         .stuff-section {
-            margin: auto;
             display: flex;
             flex-direction: column;
             gap: 64px;
             width: 100%;
-            height: 100%;
         }
 
         .image-section {
@@ -95,7 +95,6 @@
             column-gap: 24px;
             row-gap: 24px;
             width: 100%;
-            height: 100%;
         }
 
         .image-section img {
@@ -107,7 +106,7 @@
 
         @media (min-width: 768px) {
             .image-section {
-                grid-template-columns: auto auto;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
             }
         }
 
@@ -130,7 +129,7 @@
             font-weight: 700;
             line-height: normal;
             letter-spacing: -0.42px;
-            white-space: pre;
+            white-space: normal;
         }
 
         .info-body {
@@ -169,6 +168,7 @@
         }
 
     </style>
+    <link rel="stylesheet" href="assets/portfolio.css">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-LW1Y00RQWH"></script>
@@ -190,7 +190,7 @@
         <div class="main-container">
             <header class="top-section">
                 <!--dando icon-->
-                <svg width="54" height="48" viewBox="0 0 54 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg class="site-logo" role="img" aria-label="ItsJustDando" width="54" height="48" viewBox="0 0 54 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2.7 2.66666H5.4V0H48.6V2.66666H51.3V10.6667H48.6V2.66666H5.4V10.6667H2.7V2.66666Z" fill="white"/>
                 <path d="M0 18.6667H2.7V29.3334H0V34.6666H10.8458L10.8 29.3334H8.1V18.6667H10.8V13.3333H0V18.6667Z" fill="white"/>
                 <path d="M29.7 18.6667H32.4V13.3333H18.9V18.6667H24.3V29.3334H18.9V24H13.5V32H16.2V34.6666H27V32H29.7V18.6667Z" fill="white"/>
@@ -198,28 +198,37 @@
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M48.6 13.3333V16H51.3V18.6667H54V29.3334H51.3V32H48.6V34.6666H35.1V13.3333H48.6ZM45.9 21.3334H48.6V26.6666H45.9V29.3334H40.5V18.6667H45.9V21.3334Z" fill="white"/>
                 </svg>
 
-                <div style="flex-grow: 1;"></div>
-                
-                <!--numero icon-->
-                <div class="numero-icon">
-                    <a href="https://numero.itsjustdando.com" target="_blank">
-                        <img src="assets/numero_logo.png" alt="">
-                    </a>
-                </div>
+                <nav class="section-nav" aria-label="Main navigation">
+                    <a class="section-link" href="#about" aria-current="page">About me</a>
+                    <a class="section-link" href="#projects">Projects</a>
+                </nav>
 
-                <!--mail icon-->
-                <div class="email-icon">
-                    <a href="mailto:hello@itsjustdando.com" target="_blank">
-                        <svg width="26" height="20" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M0.00371424 3.91182C0.0508457 2.85881 0.511301 1.86424 1.28909 1.13546C2.06687 0.406679 3.10197 -7.3579e-05 4.17857 9.98346e-09H21.8214C22.898 -7.3579e-05 23.9331 0.406679 24.7109 1.13546C25.4887 1.86424 25.9492 2.85881 25.9963 3.91182L24.6257 4.65727L13 10.7855L1.37429 4.65727L0.00371424 3.91182ZM0 5.98909V15.9091C0 16.9941 0.440241 18.0346 1.22388 18.8018C2.00751 19.569 3.07035 20 4.17857 20H21.8214C22.9297 20 23.9925 19.569 24.7761 18.8018C25.5598 18.0346 26 16.9941 26 15.9091V5.98909L25.5116 6.25545L13.4401 12.6191C13.3049 12.6904 13.1536 12.7277 13 12.7277C12.8464 12.7277 12.6951 12.6904 12.5599 12.6191L0.477286 6.24909L0 5.98909Z" fill="white"/>
-                        </svg>
-                    </a>
+                <div class="header-spacer"></div>
+
+                <div class="header-actions">
+                    <!--numero icon-->
+                    <div class="numero-icon">
+                        <a href="https://numero.itsjustdando.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Numero (opens in a new tab)">
+                            <img src="assets/numero_logo.png" alt="">
+                        </a>
+                    </div>
+
+                    <!--mail icon-->
+                    <div class="email-icon">
+                        <a href="mailto:hello@itsjustdando.com" target="_blank" rel="noopener noreferrer" aria-label="Email hello@itsjustdando.com">
+                            <svg width="26" height="20" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M0.00371424 3.91182C0.0508457 2.85881 0.511301 1.86424 1.28909 1.13546C2.06687 0.406679 3.10197 -7.3579e-05 4.17857 9.98346e-09H21.8214C22.898 -7.3579e-05 23.9331 0.406679 24.7109 1.13546C25.4887 1.86424 25.9492 2.85881 25.9963 3.91182L24.6257 4.65727L13 10.7855L1.37429 4.65727L0.00371424 3.91182ZM0 5.98909V15.9091C0 16.9941 0.440241 18.0346 1.22388 18.8018C2.00751 19.569 3.07035 20 4.17857 20H21.8214C22.9297 20 23.9925 19.569 24.7761 18.8018C25.5598 18.0346 26 16.9941 26 15.9091V5.98909L25.5116 6.25545L13.4401 12.6191C13.3049 12.6904 13.1536 12.7277 13 12.7277C12.8464 12.7277 12.6951 12.6904 12.5599 12.6191L0.477286 6.24909L0 5.98909Z" fill="white"/>
+                            </svg>
+                        </a>
+                    </div>
                 </div>
             </header>
             
-            <main class="stuff-section">
+            <main class="content-viewport" id="content">
+                <noscript><p class="view-message">JavaScript is required to browse projects and posts. The About me content is available below.</p></noscript>
+                <section class="stuff-section" id="about-view" aria-labelledby="about-heading">
                 <div class="info-section">
-                    <div class="info-title" style="color: white;">Hey there!</div>
+                    <h1 class="info-title" id="about-heading" tabindex="-1" style="color: white;">Hey there!</h1>
                     <div class="info-body">
                         <p>
                             <span style="color: white;">→</span>
@@ -236,17 +245,19 @@
                 
                 <div class="image-section">
                     <div class="left-column">
-                        <img src="assets/cartridge_show_off.png" alt="">
-                        <img src="assets/numeroBanner_img.png" alt="">
-                        <img src="assets/calculator_app.png" alt="">
+                        <img src="assets/cartridge_show_off.png" alt="Pixel-art Breakout and Pong game cartridges">
+                        <img src="assets/numeroBanner_img.png" alt="Colorful Numero game banner">
+                        <img src="assets/calculator_app.png" alt="Calc-u-later calculator app design">
                     </div>
                     <div class="right-column">
-                        <img src="assets/gang_chat.png" alt="">
-                        <img src="assets/backToSchoolJunior_img.png" alt="">
-                        <img src="assets/ocPoopSummer.gif" alt="">
+                        <img src="assets/gang_chat.png" alt="Game interface design with a team chat sidebar">
+                        <img src="assets/backToSchoolJunior_img.png" alt="Pixel-art character carrying a backpack to school">
+                        <img src="assets/ocPoopSummer.gif" alt="Animated pixel-art character relaxing on a beach">
                         <div style="height: 8px;"></div>
                     </div>
                 </div>
+                </section>
+                <section class="projects-view" id="projects-view" aria-label="Projects" hidden></section>
             </main>
         </div>
 
