@@ -99,38 +99,3 @@ relative links. Give images descriptive alt text.
 An empty catalog is valid. Invalid or missing metadata produces an explicit
 error instead of silently omitting projects. Failed loads offer a retry;
 unknown URLs show a not-found view.
-
-## Navigation
-
-| URL fragment | View |
-| --- | --- |
-| No fragment or `#about` | About me |
-| `#projects` | All projects |
-| `#projects/my-game` | A project's posts |
-| `#projects/my-game/first-update` | A full post |
-
-Share these URLs normally. Refresh and browser Back/Forward work without
-server rewrites. The header and exterior footer stay stationary, while the
-inner content scrolls. Parent lists and About retain their scroll positions
-during navigation.
-
-## Browser checks
-
-With the repository served locally, open `/tests/portfolio.html`. The browser
-checks exercise the real page in an iframe, substituting test-only responses
-in memory for populated projects and Markdown. They never write the catalog
-or publish sample projects. Run them locally, not against the production
-domain, to avoid sending test page views to production analytics.
-
-## Markdown dependency
-
-`assets/vendor/markdown-it-15.0.3.min.js` is the standalone browser bundle from
-the published `markdown-it@15.0.3` npm package
-(`dist/browser/markdown-it.umd.min.js`). Its MIT license is included as
-`assets/vendor/markdown-it-LICENSE.txt`.
-
-The renderer is hosted locally, so readers do not depend on a third-party
-CDN. Raw HTML is disabled; rendered URLs are restricted to supported schemes,
-and catalog text is inserted as text, not HTML. To update the dependency,
-replace the pinned browser bundle and license, update the script reference
-in `index.html`, and rerun the browser checks.
