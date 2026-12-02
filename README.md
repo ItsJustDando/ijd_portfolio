@@ -1,22 +1,6 @@
 # ItsJustDando portfolio
 
-Static HTML, CSS, and JavaScript for itsjustdando.com. No build step or backend
-is required. About me is the default view; Projects starts empty.
-
-## Preview locally
-
-Serve the repository root with a static HTTP server, such as VS Code's Live
-Server. Open the HTTP address rather than opening `index.html` as a file:
-projects and posts use `fetch`, which requires HTTP.
-
-If Python is installed, an alternative from the repository root is:
-
-```powershell
-python -m http.server 8000 --bind 127.0.0.1
-```
-
-Then visit `http://127.0.0.1:8000/`. Publish files using the site's existing
-hosting workflow; there are no new server routes or hosting settings.
+Static HTML, CSS, and JavaScript on itsjustdando.com.
 
 ## Add a project
 
