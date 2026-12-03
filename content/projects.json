@@ -4,22 +4,7 @@
         "name": "2D Puzzle Game Engine",
         "description": "A small game engine for a 2D puzzle game",
         "languages": ["Java"],
-        "posts": [
-            {
-                "slug": "initial",
-                "title": "Initial",
-                "date": "2025-10-25",
-                "summary": "I made a little engine...",
-                "path": "content/posts/2d-puzzle-game-engine/initial.md"
-            },
-            {
-                "slug": "levels",
-                "title": "Levels",
-                "date": "2025-11-05",
-                "summary": "I made a little engine...",
-                "path": "content/posts/2d-puzzle-game-engine/initial.md"
-            }
-        ]
+        "posts": []
     },
     {
         "slug": "wfc-city",
