@@ -90,7 +90,9 @@ async function mount({ data = null, hash = "", width = 1100 } = {}) {
 
 const checks = [
     ["Existing About, stationary shell, empty Projects, and restored scroll", async () => {
-        const site = await mount();
+        const data = fixture();
+        data.projects = [];
+        const site = await mount({ data });
         await site.settled("Hey there!");
         await waitFor(() => [...site.doc.images].every(image => image.complete));
         assert([...site.doc.images].every(image => image.naturalWidth > 0), "An existing image failed to load");
@@ -113,6 +115,25 @@ const checks = [
         assert(site.doc.activeElement.id === "about-heading", "Navigation did not focus the heading");
         site.win.history.forward();
         await site.settled("Projects");
+    }],
+    ["Repository catalog and all published posts load", async () => {
+        const response = await fetch("../content/projects.json", { cache: "no-cache" });
+        assert(response.ok, "Could not load repository project catalog");
+        const projects = await response.json();
+        const site = await mount();
+        await site.route("#projects", "Projects");
+        assert(site.doc.querySelectorAll(".project-card").length === projects.length,
+            "The project list does not match the repository catalog");
+        for (const project of projects) {
+            await site.route(`#projects/${project.slug}`, project.name);
+            assert(site.doc.querySelectorAll(".post-link").length === project.posts.length,
+                `Post list does not match the catalog for ${project.slug}`);
+            for (const post of project.posts) {
+                await site.route(`#projects/${project.slug}/${post.slug}`, post.title);
+                assert(site.doc.querySelector(".markdown-body"),
+                    `Post body did not load for ${project.slug}/${post.slug}`);
+            }
+        }
     }],
     ["Project metadata, latest dates, safe text, sorting, and projects without posts", async () => {
         const site = await mount({ data: fixture() });
