@@ -42,11 +42,11 @@
                 "path": "content/posts/wfc-city/automation.md"
             },
             {
-                "slug": "trafficLights",
+                "slug": "traffic-lights",
                 "title": "Traffic Lights",
                 "date": "2026-11-02",
                 "summary": "When traffic gets you down, drive wierdly",
-                "path": "content/posts/wfc-city/trafficLights.md"
+                "path": "content/posts/wfc-city/traffic-lights.md"
             }
         ]
     }
