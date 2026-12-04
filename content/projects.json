@@ -4,7 +4,15 @@
         "name": "2D Puzzle Game Engine",
         "description": "A small game engine for a 2D puzzle game",
         "languages": ["Java"],
-        "posts": []
+        "posts": [
+            {
+                "slug": "quite-puzzling",
+                "title": "Quite Puzzling",
+                "date": "2025-11-13",
+                "summary": "The story of how it was created",
+                "path": "content/posts/2d-puzzle-game-engine/quite-puzzling.md"
+            }
+        ]
     },
     {
         "slug": "wfc-city",
