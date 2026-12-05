@@ -151,6 +151,96 @@ const checks = [
         await site.settled("Empty project");
         assert(site.doc.getElementById("projects-view").textContent.includes("No posts yet. Check back soon."), "No-post state missing");
     }],
+    ["Language logos work on project cards and post lists, with a text-only fallback", async () => {
+        const data = fixture();
+        const expected = ["java", "C", "c#", "C++", "PYTHON", "html", "Rust"];
+        data.projects[1].languages = [...expected, "Unknown language"];
+        const site = await mount({ data });
+        await site.route("#projects", "Projects");
+        const verifyBadges = async scope => {
+            const badges = [...scope.querySelectorAll(".language")];
+            assert(badges.length === expected.length + 1, "Language badges are missing");
+            for (let index = 0; index < expected.length; index++) {
+                const image = badges[index].querySelector(".language-icon");
+                assert(image && image.alt === "", `Decorative logo missing for ${expected[index]}`);
+                await waitFor(() => image.complete, `Logo did not finish loading for ${expected[index]}`);
+                assert(image.naturalWidth > 0, `Logo failed to load for ${expected[index]}`);
+                assert(badges[index].textContent === expected[index], "Language name changed");
+            }
+            assert(!badges[expected.length].querySelector("img"), "Unknown language must remain text-only");
+            assert(badges[expected.length].textContent === "Unknown language", "Unknown language name missing");
+        };
+        await verifyBadges(site.doc.querySelector('.project-card[href="#projects/test-game"]'));
+        await site.route("#projects/test-game", "Test <em>game</em>");
+        await verifyBadges(site.doc.querySelector(".project-summary"));
+    }],
+    ["Post heading is grouped and centered; Markdown uses the available width", async () => {
+        const site = await mount({ data: fixture(), width: 1600 });
+        await site.route("#projects/test-game/latest", "Latest update");
+        await delay(800);
+        const article = site.doc.querySelector(".post-article");
+        const panel = article.querySelector(".post-heading");
+        const title = panel?.querySelector("h1");
+        const meta = panel?.querySelector(".project-meta");
+        const body = article.querySelector(".markdown-body");
+        assert(title?.textContent === "Latest update" && meta?.querySelector("time"), "Post heading is incomplete");
+        assert(meta.textContent.includes("\u2022"), "Metadata separator is missing");
+        assert(meta.querySelector('[aria-hidden="true"]')?.textContent === "\u2022", "Separator should be decorative");
+        assert(site.win.getComputedStyle(panel).textAlign === "center", "Post heading should be centered");
+        assert(site.win.getComputedStyle(meta).justifyContent === "center", "Metadata should be centered");
+        assert(site.win.getComputedStyle(body).textAlign !== "center", "Markdown body should remain left-aligned");
+        assert(Math.abs(article.getBoundingClientRect().width - site.viewport.clientWidth) < 2,
+            "Post article should use the full content width");
+        assert(site.doc.querySelector(".back-link").parentElement !== panel, "Back link belongs outside the heading");
+    }],
+    ["Projects window resizes across sections and restores About dimensions", async () => {
+        const site = await mount({ data: fixture(), width: 1600 });
+        await site.settled("Hey there!");
+        const box = site.doc.querySelector(".main-container");
+        const about = box.getBoundingClientRect();
+        assert(Math.abs(about.width - 1000) < 2, "About window width changed");
+        await site.route("#projects", "Projects");
+        await delay(800);
+        const projects = box.getBoundingClientRect();
+        assert(Math.abs(projects.width - 1150) < 2, "Projects window maximum width is incorrect");
+        assert(Math.abs(projects.height - about.height * 1.1) < 2, "Projects window height is not 10% larger");
+        const timing = site.win.getComputedStyle(box).transitionTimingFunction;
+        if (!site.win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            assert(timing.includes("cubic-bezier(0.16, 1, 0.3, 1)"), "Expo easing is missing");
+        }
+        await site.route("#projects/test-game", "Test <em>game</em>");
+        assert(Math.abs(box.getBoundingClientRect().width - projects.width) < 2, "Nested view resized the window");
+        await site.route("#about", "Hey there!");
+        await delay(800);
+        const restored = box.getBoundingClientRect();
+        assert(Math.abs(restored.width - about.width) < 2 && Math.abs(restored.height - about.height) < 2,
+            "About dimensions were not restored");
+        const reducedMotionRule = [...site.doc.styleSheets].flatMap(sheet => [...sheet.cssRules])
+            .find(rule => rule instanceof site.win.CSSMediaRule && rule.conditionText.includes("prefers-reduced-motion: reduce"));
+        assert(reducedMotionRule && [...reducedMotionRule.cssRules].some(rule =>
+            rule.selectorText === ".main-container" && rule.style.transition === "none"),
+        "Reduced motion must disable the resize transition");
+    }],
+    ["About scroll restoration survives window resizing without overriding user input", async () => {
+        const site = await mount({ data: fixture() });
+        await site.settled("Hey there!");
+        await waitFor(() => [...site.doc.querySelectorAll("#about-view img")].every(image => image.complete));
+        site.viewport.scrollTop = site.viewport.scrollHeight;
+        const bottom = site.viewport.scrollTop;
+        assert(bottom > 100, "About must have enough content to scroll");
+        await site.route("#projects", "Projects");
+        await delay(800);
+        await site.route("#about", "Hey there!");
+        await delay(800);
+        assert(Math.abs(site.viewport.scrollTop - bottom) < 2, "Window resize lost the restored About scroll");
+        await site.route("#projects", "Projects");
+        await delay(800);
+        await site.route("#about", "Hey there!");
+        site.viewport.dispatchEvent(new site.win.WheelEvent("wheel", { deltaY: -10 }));
+        site.viewport.scrollTop = 50;
+        await delay(800);
+        assert(Math.abs(site.viewport.scrollTop - 50) < 2, "Delayed restoration overrode user scrolling");
+    }],
     ["Markdown article, nested back links, history, focus, and parent scroll restoration", async () => {
         const site = await mount({ data: fixture() });
         await site.route("#projects", "Projects");

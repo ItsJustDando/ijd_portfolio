@@ -2,11 +2,21 @@
     "use strict";
 
     const viewport = document.getElementById("content");
+    const mainContainer = document.querySelector(".main-container");
     const aboutView = document.getElementById("about-view");
     const projectsView = document.getElementById("projects-view");
     const sectionLinks = document.querySelectorAll(".section-link");
     const scrollPositions = new Map();
     const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+    const languageIcons = new Map([
+        ["java", "java.svg"],
+        ["c", "c.svg"],
+        ["c#", "csharp.svg"],
+        ["c++", "cplusplus.svg"],
+        ["python", "python.svg"],
+        ["html", "html.svg"],
+        ["rust", "rust.svg"]
+    ]);
     const dateFormatter = new Intl.DateTimeFormat("en-US", {
         year: "numeric", month: "short", day: "numeric", timeZone: "UTC"
     });
@@ -14,6 +24,7 @@
     let controller = null;
     let revision = 0;
     let renderedKey = null;
+    let pendingRestore = null;
     let markdown = null;
 
     history.scrollRestoration = "manual";
@@ -49,7 +60,18 @@
     function languages(project) {
         const group = element("span", "project-languages");
         group.setAttribute("aria-label", "Programming languages");
-        project.languages.forEach(language => group.append(element("span", "language", language)));
+        project.languages.forEach(language => {
+            const badge = element("span", "language");
+            const icon = languageIcons.get(language.trim().toLowerCase());
+            if (icon) {
+                const image = element("img", "language-icon");
+                image.src = `assets/vendor/devicon/${icon}`;
+                image.alt = "";
+                badge.append(image);
+            }
+            badge.append(document.createTextNode(language));
+            group.append(badge);
+        });
         return group;
     }
 
@@ -204,9 +226,13 @@
     function showPost(project, post, source) {
         const body = renderMarkdown(source, post.path);
         const article = element("article", "post-article");
+        const postHeading = element("header", "post-heading");
         const meta = element("div", "project-meta");
-        meta.append(element("span", "", project.name), time(post.date));
-        article.append(heading(post.title), meta, body);
+        const separator = element("span", "", "\u2022");
+        separator.setAttribute("aria-hidden", "true");
+        meta.append(element("span", "", project.name), separator, time(post.date));
+        postHeading.append(heading(post.title), meta);
+        article.append(postHeading, body);
         projectsView.append(
             backLink(`#projects/${project.slug}`, `\u2190 Back to ${project.name} posts`),
             article
@@ -247,12 +273,26 @@
         const title = route.section === "about" ?
             document.getElementById("about-heading") : projectsView.querySelector("h1");
         if (focus) title.focus({ preventScroll: true });
-        viewport.scrollTop = scrollPositions.get(route.key) || 0;
+        const target = scrollPositions.get(route.key) || 0;
+        viewport.scrollTop = target;
         renderedKey = route.key;
+        const transitions = mainContainer.getAnimations().filter(animation =>
+            ["width", "max-width", "height"].includes(animation.transitionProperty));
+        if (target > 0 && transitions.length) {
+            const restore = { key: route.key, revision: currentRevision };
+            pendingRestore = restore;
+            Promise.allSettled(transitions.map(animation => animation.finished)).then(() => {
+                if (pendingRestore !== restore || revision !== restore.revision) return;
+                viewport.scrollTop = target;
+                pendingRestore = null;
+                scrollPositions.set(route.key, viewport.scrollTop);
+            });
+        }
     }
 
     async function renderRoute(focus = false) {
-        if (renderedKey) scrollPositions.set(renderedKey, viewport.scrollTop);
+        if (renderedKey && !pendingRestore) scrollPositions.set(renderedKey, viewport.scrollTop);
+        pendingRestore = null;
         renderedKey = null;
         controller?.abort();
         controller = new AbortController();
@@ -260,6 +300,7 @@
         const currentRevision = ++revision;
         const route = routeFromHash();
         const isAbout = route.section === "about";
+        mainContainer.classList.toggle("projects-active", !isAbout);
         aboutView.hidden = !isAbout;
         projectsView.hidden = isAbout;
         projectsView.replaceChildren();
@@ -325,8 +366,21 @@
     }
 
     viewport.addEventListener("scroll", () => {
-        if (renderedKey) scrollPositions.set(renderedKey, viewport.scrollTop);
+        if (renderedKey && !pendingRestore) scrollPositions.set(renderedKey, viewport.scrollTop);
     }, { passive: true });
+    const cancelRestore = () => {
+        if (!pendingRestore) return;
+        pendingRestore = null;
+        if (renderedKey) scrollPositions.set(renderedKey, viewport.scrollTop);
+    };
+    viewport.addEventListener("wheel", cancelRestore, { passive: true });
+    viewport.addEventListener("touchstart", cancelRestore, { passive: true });
+    viewport.addEventListener("pointerdown", cancelRestore, { passive: true });
+    viewport.addEventListener("keydown", event => {
+        if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) {
+            cancelRestore();
+        }
+    });
     document.addEventListener("click", event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest("a");

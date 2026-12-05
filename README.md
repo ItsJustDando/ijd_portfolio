@@ -32,6 +32,14 @@ Projects are sorted by their latest post date, newest first. Projects without
 posts show "No posts yet" and come last. Names break date ties. All catalog
 records are public; there is no draft or scheduled-publication system.
 
+Language tags have monochrome logos for Java, C, C#, C++, Python, HTML, and
+Rust; matching ignores case. Other names still display without an icon. To add
+another logo, place its SVG in `assets/vendor/devicon/` and add its lowercase
+name and filename to the `languageIcons` map in `assets/portfolio.js`. The
+included icons are from Devicon v2.17.0, used under the MIT license in
+`assets/vendor/devicon/LICENSE.txt`. Check the license before adding assets
+from another source.
+
 ## Add a Markdown post
 
 1. Create `content/posts/<project-slug>/<post-slug>.md`.
