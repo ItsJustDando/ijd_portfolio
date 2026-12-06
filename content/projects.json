@@ -44,7 +44,7 @@
             {
                 "slug": "initial",
                 "title": "Circle Space Game",
-                "date": "2026-5-27",
+                "date": "2026-05-27",
                 "summary": "I've started a new game... again.",
                 "path": "content/posts/rellipse/initial.md"
             },
@@ -52,7 +52,7 @@
             {
                 "slug": "birth",
                 "title": "Rellipse is Born",
-                "date": "2026-8-13",
+                "date": "2026-08-13",
                 "summary": "It is here, it is not ready yet.",
                 "path": "content/posts/rellipse/birth.md"
             }
