@@ -278,6 +278,69 @@ const checks = [
         await site.settled("Projects");
         assert(Math.abs(site.viewport.scrollTop - listScroll) < 2, "Project list scroll not restored");
     }],
+    ["Video markup resolves sources, preserves placement, and keeps other HTML safe", async () => {
+        const data = fixture();
+        data.source = [
+            "Before video.",
+            '<video src="clips/first.mp4" autoplay muted loop onplay="window.unsafeVideo = true"></video>',
+            "Between videos.",
+            '<video>\n  <source src="https://example.com/movie.webm" type="video/webm" onerror="window.unsafeVideo = true">\n  Video unavailable.\n</video>',
+            "Inline <video src=\"clips/inline.mp4\"></video> video.",
+            "After video.",
+            "`<video src=\"example.mp4\"></video>`",
+            "```html\n<video src=\"example.mp4\"></video>\n```",
+            "\\<video src=\"example.mp4\"></video>",
+            "<script>window.unsafePost = true;</script>"
+        ].join("\n\n");
+        const site = await mount({ data });
+        await site.route("#projects/test-game/latest", "Latest update");
+        const body = site.doc.querySelector(".markdown-body");
+        const videos = [...body.querySelectorAll("video")];
+        assert(videos.length === 3, "Video markup or code examples rendered incorrectly");
+        assert(videos[0].src.endsWith("/content/posts/test-game/clips/first.mp4"), "Relative video URL is incorrect");
+        assert(videos[0].controls && videos[0].autoplay && videos[0].muted && videos[0].loop,
+            "Video controls or explicit playback attributes are missing");
+        assert(!videos[1].autoplay && videos[1].controls, "Autoplay must be opt-in and controls always present");
+        assert(videos[1].querySelector("source").src === "https://example.com/movie.webm", "External source URL is incorrect");
+        assert(videos[1].querySelector("source").type === "video/webm", "Video source type is missing");
+        assert(videos[1].textContent.includes("Video unavailable."), "Video fallback text is missing");
+        assert(videos[2].parentElement.textContent.includes("Inline") &&
+            videos[2].parentElement.textContent.includes("video."), "Inline video placement changed");
+        assert(videos[0].previousElementSibling.textContent === "Before video." &&
+            videos[0].nextElementSibling.textContent === "Between videos.", "Block video placement changed");
+        assert(!body.querySelector("[onplay], [onerror], script") && !site.win.unsafeVideo && !site.win.unsafePost,
+            "Unsafe HTML or event handlers were retained");
+        assert(body.querySelectorAll("code").length === 2, "Video code examples were not preserved");
+        for (const width of [320, 390]) {
+            site.frame.width = width;
+            await delay(60);
+            assert(site.viewport.scrollWidth <= site.viewport.clientWidth, "Video overflows the viewport");
+            assert(videos[0].getBoundingClientRect().width <= body.getBoundingClientRect().width,
+                "Video exceeds the available width");
+        }
+    }],
+    ["Invalid video sources and nested markup fail safely", async () => {
+        for (const source of [
+            '<video src="javascript:alert(1)"></video>',
+            '<video><source src="data:video/mp4;base64,AAAA"></video>',
+            '<video src=""></video>',
+            '<video src="movie.mp4"><img src="x" onerror="window.unsafeVideo = true"></video>'
+        ]) {
+            const data = fixture();
+            data.source = source;
+            const site = await mount({ data });
+            await site.route("#projects/test-game/latest", "Content needs attention");
+            assert(!site.doc.querySelector("video") && !site.win.unsafeVideo, "Unsafe video was rendered");
+        }
+    }],
+    ["The existing Ping Paddle video renders", async () => {
+        const site = await mount();
+        await site.route("#projects/ping-paddle/initial", "Take 1");
+        const video = site.doc.querySelector(".markdown-body video");
+        assert(video && video.controls, "Existing post video or controls are missing");
+        assert(video.querySelector("source")?.src.endsWith("/content/posts/ping-paddle/attachments/oldPuzzleMode.mp4"),
+            "Existing post video path is incorrect");
+    }],
     ["Failed catalog and post loads retry; stale responses cannot replace About", async () => {
         const data = fixture();
         data.failCatalog = true;
