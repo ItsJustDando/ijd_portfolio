@@ -200,15 +200,108 @@
         projectsView.append(list);
     }
 
+    function videoMarkup(source, path) {
+        const template = document.createElement("template");
+        template.innerHTML = source;
+        const nodes = [...template.content.childNodes];
+        if (nodes.length !== 1 || nodes[0].nodeName !== "VIDEO") {
+            throw new ContentError("A post contains invalid video markup.");
+        }
+
+        const input = nodes[0];
+        const video = element("video");
+        video.controls = true;
+        for (const attribute of ["autoplay", "muted", "loop"]) {
+            if (input.hasAttribute(attribute)) video.setAttribute(attribute, "");
+        }
+
+        const base = new URL(path, document.baseURI);
+        const setSource = (target, value) => {
+            if (!isText(value)) throw new ContentError("A video source is missing its URL.");
+            let url;
+            try {
+                url = new URL(value, base);
+            } catch (error) {
+                throw new ContentError("A video contains an invalid URL.");
+            }
+            if (!["http:", "https:"].includes(url.protocol)) {
+                throw new ContentError("A video contains an unsupported URL.");
+            }
+            target.setAttribute("src", url.href);
+        };
+
+        let hasSource = false;
+        if (input.hasAttribute("src")) {
+            setSource(video, input.getAttribute("src"));
+            hasSource = true;
+        }
+        for (const child of input.childNodes) {
+            if (child.nodeType === Node.TEXT_NODE) {
+                video.append(document.createTextNode(child.textContent));
+            } else if (child.nodeName === "SOURCE") {
+                const sourceNode = element("source");
+                setSource(sourceNode, child.getAttribute("src"));
+                if (child.hasAttribute("type")) sourceNode.setAttribute("type", child.getAttribute("type"));
+                video.append(sourceNode);
+                hasSource = true;
+            } else {
+                throw new ContentError("A video contains unsupported markup.");
+            }
+        }
+        if (!hasSource) throw new ContentError("A video is missing its source.");
+        return video.outerHTML;
+    }
+
+    function videoEnd(source, start, limit) {
+        if (source[start] !== "<") return -1;
+        if (!/^<video(?:\s|>)/i.test(source.slice(start, limit))) return -1;
+        const close = /<\/video\s*>/i.exec(source.slice(start, limit));
+        return close ? start + close.index + close[0].length : -1;
+    }
+
+    function addVideoRules(renderer) {
+        renderer.block.ruler.before("html_block", "video", (state, startLine, endLine, silent) => {
+            if (state.sCount[startLine] - state.blkIndent >= 4) return false;
+            const start = state.bMarks[startLine] + state.tShift[startLine];
+            const limit = endLine < state.lineMax ? state.bMarks[endLine] : state.src.length;
+            const end = videoEnd(state.src, start, limit);
+            if (end < 0) return false;
+            let lastLine = startLine;
+            while (lastLine < endLine && state.eMarks[lastLine] < end) lastLine++;
+            if (lastLine >= endLine || state.src.slice(end, state.eMarks[lastLine]).trim()) return false;
+            if (silent) return true;
+            const token = state.push("video", "", 0);
+            token.block = true;
+            token.content = state.src.slice(start, end);
+            state.line = lastLine + 1;
+            return true;
+        }, { alt: ["paragraph", "reference", "blockquote", "list"] });
+
+        renderer.inline.ruler.before("html_inline", "video", (state, silent) => {
+            const end = videoEnd(state.src, state.pos, state.posMax);
+            if (end < 0) return false;
+            if (!silent) {
+                const token = state.push("video", "", 0);
+                token.content = state.src.slice(state.pos, end);
+            }
+            state.pos = end;
+            return true;
+        });
+        renderer.renderer.rules.video = (tokens, index, options, env) =>
+            videoMarkup(tokens[index].content, env.postPath);
+    }
+
     function renderMarkdown(source, path) {
         if (!markdown) {
             if (typeof window.markdownit !== "function") {
                 throw new Error("The Markdown renderer could not be loaded.");
             }
             markdown = window.markdownit("commonmark", { html: false });
+            addVideoRules(markdown);
         }
         const body = element("div", "markdown-body");
-        body.innerHTML = markdown.render(source);
+        body.innerHTML = markdown.render(source, { postPath: path });
+        for (const video of body.querySelectorAll("video[muted]")) video.muted = true;
         const base = new URL(path, document.baseURI);
         for (const node of body.querySelectorAll("a[href], img[src]")) {
             const attribute = node.tagName === "IMG" ? "src" : "href";

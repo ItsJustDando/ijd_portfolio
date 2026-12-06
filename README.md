@@ -44,7 +44,7 @@ from another source.
 
 1. Create `content/posts/<project-slug>/<post-slug>.md`.
 2. Add its metadata to that project's `posts` array.
-3. Preview the post and publish the Markdown, catalog change, and any images
+3. Preview the post and publish the Markdown, catalog change, and any media
    together using your usual workflow.
 
 For the illustrative `my-game` project, a post record would look like:
@@ -89,20 +89,32 @@ Console.WriteLine("Hello!");
 ![A screenshot showing the new mechanic](images/prototype.png)
 
 [Back to this project's posts](#projects/my-game)
+
+<video>
+  <source src="videos/prototype.mp4" type="video/mp4">
+  Your browser does not support video.
+</video>
 ````
 
 Put that example image at
-`content/posts/my-game/images/prototype.png`. Relative image and link paths
-resolve from the Markdown file's directory. Root-relative paths such as
+`content/posts/my-game/images/prototype.png` and the video at
+`content/posts/my-game/videos/prototype.mp4`. Relative image, video, and link
+paths resolve from the Markdown file's directory. Root-relative paths such as
 `/assets/numero_logo.png` also work on the current custom domain. Use hash links
 for project/post navigation, not links directly to `.md` files.
 
+Videos can use a `src` on `<video>` instead of nested `<source>` elements.
+Controls are always shown. Add `autoplay`, `muted`, or `loop` to `<video>` when
+needed; autoplay is off by default and browsers may block it, particularly
+for unmuted videos. Local and HTTP(S) video URLs are supported. Other video
+attributes and nested HTML are not supported.
+
 Supported formatting is CommonMark: headings, paragraphs, ordered/unordered
 lists, emphasis, links, images, blockquotes, inline code, fenced code blocks,
-and horizontal rules. Code is not syntax-highlighted. Raw HTML is displayed
-as text rather than executed; embedded HTML/video, data URLs, and unsafe URL
-schemes are not supported. Use HTTP(S) image URLs and HTTP(S), `mailto:`, or
-relative links. Give images descriptive alt text.
+and horizontal rules. Code is not syntax-highlighted. Except for video markup,
+raw HTML is displayed as text rather than executed; other embedded HTML, data
+URLs, and unsafe URL schemes are not supported. Use HTTP(S) image URLs and
+HTTP(S), `mailto:`, or relative links. Give images descriptive alt text.
 
 An empty catalog is valid. Invalid or missing metadata produces an explicit
 error instead of silently omitting projects. Failed loads offer a retry;
