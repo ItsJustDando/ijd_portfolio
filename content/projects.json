@@ -14,6 +14,67 @@
             }
         ]
     },
+    
+    {
+        "slug": "parse-system",
+        "name": "The Parse System",
+        "description": "The coding program where spaces define everything",
+        "languages": ["Java"],
+        "posts": [
+
+        ]
+    },
+
+    {
+        "slug": "turtle-console",
+        "name": "Turtle Terminal",
+        "description": "A little fun terminal style app.",
+        "languages": ["Python"],
+        "posts": [
+            
+        ]
+    },
+
+    {
+        "slug": "rellipse",
+        "name": "Rellipse",
+        "description": "Survive the mayhem of the ellipse",
+        "languages": ["GML"],
+        "posts": [
+            {
+                "slug": "initial",
+                "title": "Circle Space Game",
+                "date": "2026-5-27",
+                "summary": "I've started a new game... again.",
+                "path": "content/posts/rellipse/initial.md"
+            },
+
+            {
+                "slug": "birth",
+                "title": "Rellipse is Born",
+                "date": "2026-8-13",
+                "summary": "It is here, it is not ready yet.",
+                "path": "content/posts/rellipse/birth.md"
+            }
+        ]
+    },
+
+    {
+        "slug": "ping-paddle",
+        "name": "Ping Paddle",
+        "description": "A tribute to the Pong dynasty",
+        "languages": ["GML"],
+        "posts": [
+            {
+                "slug": "initial",
+                "title": "Take 1",
+                "date": "2024-10-30",
+                "summary": "Press play",
+                "path": "content/posts/rellipse/initial.md"
+            }
+        ]
+    },
+
     {
         "slug": "wfc-city",
         "name": "Wave Function Collapse City",

@@ -2,7 +2,7 @@ After having completed AP Computer Science Principles, I saught to create the si
 
 This was the case specifically because a friend had made a puzzle game, which had a level system, interactable items, and even collisions, in CMU Academy.
 
-CMU Academy, had us code in !["Python icon"](attachments/pythonIcon.png) Python to use their engine, so I wanted to make a Java version during my year in AP Computer Science A.
+CMU Academy, had us code in *Python* to use their engine, so I wanted to make a Java version during my year in AP Computer Science A.
 
 I ended up making an engine specific to the puzzle game, but it ended up being a fun experience.
 
