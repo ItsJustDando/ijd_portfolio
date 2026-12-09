@@ -21,7 +21,21 @@
         "description": "The coding program where spaces define everything",
         "languages": ["Java"],
         "posts": [
+            {
+                "slug": "initial",
+                "title": "Creating a language",
+                "date": "2026-01-21",
+                "summary": "I made a language parser",
+                "path": "content/posts/parse-system/initial.md"
+            },
 
+            {
+                "slug": "second",
+                "title": "User Interface",
+                "date": "2026-08-24",
+                "summary": "It is finished",
+                "path": "content/posts/parse-system/second.md"
+            }
         ]
     },
 
@@ -31,7 +45,13 @@
         "description": "A little fun terminal style app.",
         "languages": ["Python"],
         "posts": [
-            
+            {
+                "slug": "initial",
+                "title": "Many programs in one program",
+                "date": "2025-06-05",
+                "summary": "To add a program, just use the library",
+                "path": "content/posts/parse-system/initial.md"
+            }
         ]
     },
 
