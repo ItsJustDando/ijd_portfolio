@@ -396,6 +396,7 @@
         mainContainer.classList.toggle("projects-active", !isAbout);
         aboutView.hidden = !isAbout;
         projectsView.hidden = isAbout;
+        for (const video of projectsView.querySelectorAll("video")) video.pause();
         projectsView.replaceChildren();
         viewport.scrollTop = 0;
         viewport.setAttribute("aria-busy", "false");

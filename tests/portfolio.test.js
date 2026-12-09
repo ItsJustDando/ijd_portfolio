@@ -338,8 +338,41 @@ const checks = [
         await site.route("#projects/ping-paddle/initial", "Take 1");
         const video = site.doc.querySelector(".markdown-body video");
         assert(video && video.controls, "Existing post video or controls are missing");
+        assert(video.autoplay && video.loop, "Existing post video playback attributes are missing");
         assert(video.querySelector("source")?.src.endsWith("/content/posts/ping-paddle/attachments/oldPuzzleMode.mp4"),
             "Existing post video path is incorrect");
+    }],
+    ["Leaving a post pauses all its videos", async () => {
+        const data = fixture();
+        data.source = [
+            '<video src="../ping-paddle/attachments/oldPuzzleMode.mp4" muted loop></video>',
+            '<video><source src="../ping-paddle/attachments/oldPuzzleMode.mp4" type="video/mp4"></video>'
+        ].join("\n\n");
+        const site = await mount({ data });
+        for (const [destination, title] of [
+            ["#projects/test-game", "Test <em>game</em>"],
+            ["#about", "Hey there!"],
+            ["#projects/test-game/update-1", "Update 1"]
+        ]) {
+            await site.route("#projects/test-game/latest", "Latest update");
+            const videos = [...site.doc.querySelectorAll(".markdown-body video")];
+            assert(videos.length === 2, "Expected both video formats");
+            const pausedBeforeRemoval = new Set();
+            for (const video of videos) {
+                video.muted = true;
+                await video.play();
+                assert(!video.paused, "Video did not start playing");
+                const pause = video.pause.bind(video);
+                video.pause = () => {
+                    if (video.isConnected) pausedBeforeRemoval.add(video);
+                    pause();
+                };
+            }
+            await site.route(destination, title);
+            assert(pausedBeforeRemoval.size === videos.length, "Videos were not paused before removal");
+            assert(videos.every(video => video.paused && !video.isConnected),
+                "A video continued playing after leaving the post");
+        }
     }],
     ["Failed catalog and post loads retry; stale responses cannot replace About", async () => {
         const data = fixture();
