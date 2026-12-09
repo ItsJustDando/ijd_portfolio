@@ -68,9 +68,25 @@
             {
                 "slug": "initial",
                 "title": "Take 1",
-                "date": "2024-10-30",
+                "date": "2024-10-28",
                 "summary": "Press play",
                 "path": "content/posts/ping-paddle/initial.md"
+            },
+
+            {
+                "slug": "second",
+                "title": "Take 2-3",
+                "date": "2024-10-29",
+                "summary": "The outcome of making the same thing twice",
+                "path": "content/posts/ping-paddle/second.md"
+            },
+
+            {
+                "slug": "third",
+                "title": "Take 4",
+                "date": "2024-10-30",
+                "summary": "Nostalgia hits, a new product comes out",
+                "path": "content/posts/ping-paddle/third.md"
             }
         ]
     },

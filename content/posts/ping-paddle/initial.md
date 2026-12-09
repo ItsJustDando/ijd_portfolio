@@ -1,7 +1,7 @@
 Backstory
 ---
 
-You may not know this, but I've made this game 4 times now. The first, in 7th grade in 2022. The second time, in 2023 during summer and then a third during 8th grade. The final and 4th version came in 2024 during the start of 9th grade.
+You may not know this, but I've made this game 4 times now. The first, during late 7th grade in 2022. The second time, in 2022 during summer and then a third during 8th grade through 2023. The final and 4th version came in 2024 during the start of 9th grade.
 
 Each post talks about each seperate version, seperating them into the initial version, the second and third version, and the final version.
 
@@ -20,4 +20,4 @@ Here, the green powerups create an object that shows up in the center of the scr
 
 For the puzzle mode, blocks appear as the level increases. In puzzle mode, andomness is your enemy. Here is a clip of the puzzle mode:
 
-<video src="attachments/oldPuzzleMode.mp4" type="video/mp4" autoplay loop>
+<video src="attachments/oldPuzzleMode.mp4" type="video/mp4" autoplay loop />
