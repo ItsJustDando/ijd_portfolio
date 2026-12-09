@@ -20,4 +20,4 @@ Here, the green powerups create an object that shows up in the center of the scr
 
 For the puzzle mode, blocks appear as the level increases. In puzzle mode, andomness is your enemy. Here is a clip of the puzzle mode:
 
-<video src="attachments/oldPuzzleMode.mp4" type="video/mp4" autoplay loop />
+<video src="attachments/oldPuzzleMode.mp4" type="video/mp4" autoplay loop> </video>
